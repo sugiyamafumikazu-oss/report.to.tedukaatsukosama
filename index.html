@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>障害年金相談 議事録・分析ダッシュボード</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body { font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; background-color: #fafaf9; color: #292524; }
+.chart-container { position: relative; width: 100%; max-width: 800px; margin-left: auto; margin-right: auto; height: 300px; max-height: 400px; }
+@media (min-width: 768px) { .chart-container { height: 350px; } }
+.tab-content { display: none; }
+.tab-content.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body class="bg-stone-50 text-stone-800 antialiased min-h-screen flex flex-col">
+
+<header class="bg-white border-b border-stone-200 sticky top-0 z-10 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div>
+            <h1 class="text-xl md:text-2xl font-bold text-stone-900">障害年金相談 分析レポート</h1>
+            <p class="text-sm text-stone-500 mt-1">👤 相談者: 手塚 加奈様 (対象者: 敦子様) | 📅 相談日: 2026年5月15日</p>
+        </div>
+        <nav class="flex space-x-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0">
+            <button onclick="switchTab('summary')" id="tab-summary" class="nav-btn whitespace-nowrap px-4 py-2 rounded-full bg-teal-600 text-white font-medium text-sm transition-colors hover:bg-teal-700">📊 要約・分析</button>
+            <button onclick="switchTab('todo')" id="tab-todo" class="nav-btn whitespace-nowrap px-4 py-2 rounded-full bg-stone-200 text-stone-700 font-medium text-sm transition-colors hover:bg-stone-300">✅ アクション・ToDo</button>
+            <button onclick="switchTab('transcript')" id="tab-transcript" class="nav-btn whitespace-nowrap px-4 py-2 rounded-full bg-stone-200 text-stone-700 font-medium text-sm transition-colors hover:bg-stone-300">📝 議事録詳細</button>
+        </nav>
+    </div>
+</header>
+
+<main class="flex-grow max-w-6xl mx-auto px-4 py-8 w-full">
+
+    <section id="summary" class="tab-content active">
+        <div class="mb-6">
+            <h2 class="text-2xl font-bold mb-2 border-b-2 border-teal-600 pb-2 inline-block">📊 面談要約と状況分析</h2>
+            <p class="text-stone-600 mt-2">本セクションでは、46分間にわたる面談の要点を抽出し、対象者の状況、抱えている課題、および時系列の進行状況を整理しています。チャートを利用して、手続き上の問題点（診断書の空白期間）を視覚的に把握できます。</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-stone-200">
+                <h3 class="font-bold text-lg text-stone-900 mb-3">基本情報</h3>
+                <ul class="space-y-2 text-sm">
+                    <li><span class="font-semibold w-20 inline-block">対象者:</span> 手塚 敦子様 (昭和37年生/<span class="text-amber-600 font-bold border-b border-amber-600 cursor-help" title="女性（昭和37年生）の特別支給の老齢厚生年金は原則64歳開始です。要確認。">63歳？※要確認</span>)</li>
+                    <li><span class="font-semibold w-20 inline-block">傷病名:</span> 多系統萎縮症</li>
+                    <li><span class="font-semibold w-20 inline-block">初診日:</span> <span class="text-amber-600 font-bold border-b border-amber-600 cursor-help" title="文字起こし内で「10/27」と「11/2（藤枝市立総合病院・耳鼻科）」で揺れあり。受診状況等証明書等で最終確定が必須。">2023年10月27日？※要確認</span></li>
+                    <li><span class="font-semibold w-20 inline-block">認定日:</span> 2025年4月27日 <span class="text-xs text-stone-500">(初診日により変動あり)</span></li>
+                </ul>
+                <div class="mt-4 p-3 bg-amber-50 rounded border border-amber-200 text-xs text-stone-700">
+                    <p class="font-bold text-amber-800 mb-1">⚠️ 前提条件の再精査</p>
+                    <p>特別支給開始年齢（64歳の可能性）および、正確な初診日（10/27か11/2か）は、年金記録と受診状況等証明書により至急最終確定させる必要があります。</p>
+                </div>
+            </div>
+            
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-stone-200 md:col-span-2">
+                <h3 class="font-bold text-lg text-stone-900 mb-3">コア課題と【重要】認定戦略の転換および対処案</h3>
+                <p class="text-sm mb-3 text-stone-700">年金事務所は「関節可動域等の計測欄が空欄であるため事後重症扱いになる」と指摘していますが、これは<strong>「肢体の障害」用診断書</strong>を前提とした指摘です。</p>
+                
+                <div class="space-y-3">
+                    <div class="bg-blue-50 p-3 rounded text-sm border-l-4 border-blue-600 shadow-sm">
+                        <p class="font-semibold mb-1 text-blue-900">💡 戦略転換：多系統萎縮症は「神経系統の障害」で勝負する</p>
+                        <p class="text-blue-800">本疾患は、関節可動域ではなく<strong>「神経系統の障害」または「その他の障害」（様式第120号の7等）</strong>の認定基準（日常生活能力の程度等）で評価されるべき疾患です。診断書様式を変更することで、「計測値の空欄」自体を主要論点から外せる可能性があります。</p>
+                    </div>
+
+                    <div class="bg-red-50 p-3 rounded text-sm border-l-4 border-red-600 shadow-sm">
+                        <p class="font-semibold mb-1 text-red-900">🔥 認定日「計測欄空欄」問題への打開策（優先順位順）</p>
+                        <ol class="list-decimal pl-5 space-y-1 text-red-800">
+                            <li><strong>カルテ・診療記録からの客観的所見の再構築：</strong><br>可動域計測が空欄でも、認定日3か月以内のカルテに記載された「神経学的所見」を根拠に、神経系統の障害としての診断書再作成を依頼する。</li>
+                            <li><strong>他科受診記録の活用：</strong><br>認定日前後の耳鼻科、泌尿器科などの受診記録を収集し、総合的な日常生活能力の低下を立証する。</li>
+                            <li><strong>9月計測データの「遡及解釈」の依頼：</strong><br>進行性疾患の特性を踏まえ、9月の計測結果から「4月時点でも同等以上の障害があった」との医学的推定を記載してもらう。</li>
+                            <li><strong>病歴・就労状況等申立書での強力な補完：</strong><br>就労不能と傷病手当金受給の事実を、重度障害の間接証拠として提示する。</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200">
+            <h3 class="font-bold text-lg text-stone-900 mb-4">タイムライン分析: 制度利用と症状進行</h3>
+            <p class="text-sm text-stone-500 mb-4">初診からの経過月数と主要なイベントの相関を示します。認定日と実際の計測日のズレが視覚的に確認できます。</p>
+            <div class="chart-container">
+                <canvas id="timelineChart"></canvas>
+            </div>
+            <div class="mt-4 flex flex-wrap gap-2 justify-center text-xs">
+                <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded">23/10: 初診</span>
+                <span class="px-2 py-1 bg-stone-100 text-stone-800 rounded">24/5: 退職</span>
+                <span class="px-2 py-1 bg-stone-100 text-stone-800 rounded">24/7: 63歳到達</span>
+                <span class="px-2 py-1 bg-red-100 text-red-800 rounded font-bold">25/4: 障害認定日</span>
+                <span class="px-2 py-1 bg-amber-100 text-amber-800 rounded">25/9: 手帳用計測</span>
+                <span class="px-2 py-1 bg-green-100 text-green-800 rounded font-bold">現在 (26/5)</span>
+            </div>
+        </div>
+
+        <div class="mt-8 bg-white p-6 rounded-xl shadow-sm border border-teal-200 border-l-4 border-l-teal-600">
+            <h3 class="font-bold text-lg text-stone-900 mb-4">💡 検討事項: 特別支給の老齢年金と障害年金の選択・併給について</h3>
+            <div class="space-y-4">
+                <div class="bg-stone-50 p-4 rounded-lg border border-stone-200">
+                    <h4 class="font-semibold text-stone-800 mb-2 flex items-center gap-2">
+                        <span class="bg-stone-200 p-1 rounded text-sm">❓</span> ご相談者（加奈様）の疑問の核心
+                    </h4>
+                    <p class="text-sm text-stone-700">「認定日時点の診断書が無効で『事後重症』になった場合、過去の期間（63歳～現在）の年金はどうなるのか？ 障害年金がダメなら、せめて『特別支給の老齢年金（障害者特例）』を使って過去の分を受け取れないか？」</p>
+                </div>
+                
+                <div class="bg-teal-50 p-4 rounded-lg border border-teal-100">
+                    <h4 class="font-semibold text-teal-900 mb-2 flex items-center gap-2">
+                        <span class="bg-teal-200 p-1 rounded text-sm">👩‍⚖️</span> 社労士の法的見解と正しい制度解釈
+                    </h4>
+                    <ul class="list-disc pl-5 space-y-2 text-sm text-stone-800 mb-4">
+                        <li><strong>65歳前の「1人1年金」の原則と選択：</strong> 65歳未満では、障害年金と老齢年金（特別支給）を同時に受給することはできず、<strong>選択制</strong>となります。</li>
+                        <
